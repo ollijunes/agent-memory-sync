@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ResaLedger 1.0.0-rc.3
+// ResaLedger 1.0.0-rc.4
 // The ResaLedger guard: one file with no dependencies, run by the git hooks, the agent
 // hooks and CI. Built from its source modules by scripts/bundle.mjs; do not edit it here.
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -10,8 +10,8 @@ import { dirname, isAbsolute, join, posix, relative, resolve } from 'node:path'
 import { isatty } from 'node:tty'
 import { fileURLToPath } from 'node:url'
 
-const VERSION = '1.0.0-rc.3'
-const RELEASED = {"guard":{"1.0.0-rc.1":"5865d816045d07943149d2672863d8692583792e291834b0a22817811b3ffa15","1.0.0-rc.2":"0ba567d54ac828281b33cdf78774b9cda38119aed73fb2c0e10e146201f6b170"},"hooks/commit-msg":{"1.0.0-rc.1":"aed52395adb1fd45357244e5d78ddc3c60b0e5fc558678b1f7464f42b740f667","1.0.0-rc.2":"aed52395adb1fd45357244e5d78ddc3c60b0e5fc558678b1f7464f42b740f667","1.0.0-rc.3":"aed52395adb1fd45357244e5d78ddc3c60b0e5fc558678b1f7464f42b740f667"},"hooks/pre-commit":{"1.0.0-rc.1":"26abf45bfc0570188dc7cd368e4a40269835b79bfcf72efb30d839017a5322e8","1.0.0-rc.2":"26abf45bfc0570188dc7cd368e4a40269835b79bfcf72efb30d839017a5322e8","1.0.0-rc.3":"26abf45bfc0570188dc7cd368e4a40269835b79bfcf72efb30d839017a5322e8"},"hooks/pre-merge-commit":{"1.0.0-rc.1":"f62d8a0d3dfd87e4816e311a095b8f93e9329955adf668077a0cc10ace224b7f","1.0.0-rc.2":"f62d8a0d3dfd87e4816e311a095b8f93e9329955adf668077a0cc10ace224b7f","1.0.0-rc.3":"f62d8a0d3dfd87e4816e311a095b8f93e9329955adf668077a0cc10ace224b7f"},"hooks/pre-push":{"1.0.0-rc.1":"68ac4461397ecad35218104129f87f02fce5964cbcc71f346dcac424282f553a","1.0.0-rc.2":"68ac4461397ecad35218104129f87f02fce5964cbcc71f346dcac424282f553a","1.0.0-rc.3":"68ac4461397ecad35218104129f87f02fce5964cbcc71f346dcac424282f553a"},"workflow":{"1.0.0-rc.1":"ef7bdb309f6d0137ad2602be587d06ec2013be44664e6ccd99f2ef3da426e68f","1.0.0-rc.2":"ef7bdb309f6d0137ad2602be587d06ec2013be44664e6ccd99f2ef3da426e68f","1.0.0-rc.3":"ef7bdb309f6d0137ad2602be587d06ec2013be44664e6ccd99f2ef3da426e68f"}}
+const VERSION = '1.0.0-rc.4'
+const RELEASED = {"guard":{"1.0.0-rc.1":"5865d816045d07943149d2672863d8692583792e291834b0a22817811b3ffa15","1.0.0-rc.2":"0ba567d54ac828281b33cdf78774b9cda38119aed73fb2c0e10e146201f6b170","1.0.0-rc.3":"3df2f0215600377dd99497b132902dd806d97a68817dc5c4f6a4f8a5fcd47b00"},"hooks/commit-msg":{"1.0.0-rc.1":"aed52395adb1fd45357244e5d78ddc3c60b0e5fc558678b1f7464f42b740f667","1.0.0-rc.2":"aed52395adb1fd45357244e5d78ddc3c60b0e5fc558678b1f7464f42b740f667","1.0.0-rc.3":"aed52395adb1fd45357244e5d78ddc3c60b0e5fc558678b1f7464f42b740f667","1.0.0-rc.4":"aed52395adb1fd45357244e5d78ddc3c60b0e5fc558678b1f7464f42b740f667"},"hooks/pre-commit":{"1.0.0-rc.1":"26abf45bfc0570188dc7cd368e4a40269835b79bfcf72efb30d839017a5322e8","1.0.0-rc.2":"26abf45bfc0570188dc7cd368e4a40269835b79bfcf72efb30d839017a5322e8","1.0.0-rc.3":"26abf45bfc0570188dc7cd368e4a40269835b79bfcf72efb30d839017a5322e8","1.0.0-rc.4":"26abf45bfc0570188dc7cd368e4a40269835b79bfcf72efb30d839017a5322e8"},"hooks/pre-merge-commit":{"1.0.0-rc.1":"f62d8a0d3dfd87e4816e311a095b8f93e9329955adf668077a0cc10ace224b7f","1.0.0-rc.2":"f62d8a0d3dfd87e4816e311a095b8f93e9329955adf668077a0cc10ace224b7f","1.0.0-rc.3":"f62d8a0d3dfd87e4816e311a095b8f93e9329955adf668077a0cc10ace224b7f","1.0.0-rc.4":"f62d8a0d3dfd87e4816e311a095b8f93e9329955adf668077a0cc10ace224b7f"},"hooks/pre-push":{"1.0.0-rc.1":"68ac4461397ecad35218104129f87f02fce5964cbcc71f346dcac424282f553a","1.0.0-rc.2":"68ac4461397ecad35218104129f87f02fce5964cbcc71f346dcac424282f553a","1.0.0-rc.3":"68ac4461397ecad35218104129f87f02fce5964cbcc71f346dcac424282f553a","1.0.0-rc.4":"68ac4461397ecad35218104129f87f02fce5964cbcc71f346dcac424282f553a"},"workflow":{"1.0.0-rc.1":"ef7bdb309f6d0137ad2602be587d06ec2013be44664e6ccd99f2ef3da426e68f","1.0.0-rc.2":"ef7bdb309f6d0137ad2602be587d06ec2013be44664e6ccd99f2ef3da426e68f","1.0.0-rc.3":"ef7bdb309f6d0137ad2602be587d06ec2013be44664e6ccd99f2ef3da426e68f","1.0.0-rc.4":"ef7bdb309f6d0137ad2602be587d06ec2013be44664e6ccd99f2ef3da426e68f"}}
 
 // --- util.mjs ---
 // Small helpers that every part of the guard uses.
@@ -7087,19 +7087,32 @@ function ciPullRequest(root, options) {
   const checks = [ciRecordsCheck(root, head, configAt(head))]
   checks.push(ciCommitsCheck(root, mergeBase, head, config, lane, false, null))
 
-  const ownership = ownershipProblems({
-    before: mergeBaseTasks,
-    after: headTasks,
-    lane,
-    config,
-    holders: [baseTasks],
-    accepted: [baseTasks],
-    baseName: config.base
-  })
+  // A release pull request: the head is the base branch itself (develop → main). Every task change in it came
+  // through a lane's own pull request into the base and was judged there, so the lanes that hold those tasks
+  // are not this pull request's lane. Judging them again would fail every release that carries a task still
+  // in doing on its lane.
+  // The head ref name alone is not enough: a fork may name its branch after the base. It must be a branch of
+  // this repository, and its head must be in the history of this repository's own base branch.
+  const baseTip = ciCommit(root, `refs/remotes/origin/${config.base}`) ?? ciCommit(root, `refs/heads/${config.base}`)
+  const release =
+    typeof lane === 'string' && lane === config.base && !options.fork && baseTip !== null && ciIsAncestor(root, head, baseTip)
+  const ownership = release
+    ? []
+    : ownershipProblems({
+        before: mergeBaseTasks,
+        after: headTasks,
+        lane,
+        config,
+        holders: [baseTasks],
+        accepted: [baseTasks],
+        baseName: config.base
+      })
   // A task that names another lane and changes here must be that lane's copy (a stacked branch).
-  const reported = new Set(ownership.map(({ file }) => file))
-  const foreign = foreignLaneTasks({ before: mergeBaseTasks, after: headTasks, lane, accepted: [baseTasks] }).filter(({ task }) => !reported.has(task.file))
-  ownership.push(...laneCopyProblems(foreign, ciLaneCopies(root, foreign), config))
+  if (!release) {
+    const reported = new Set(ownership.map(({ file }) => file))
+    const foreign = foreignLaneTasks({ before: mergeBaseTasks, after: headTasks, lane, accepted: [baseTasks] }).filter(({ task }) => !reported.has(task.file))
+    ownership.push(...laneCopyProblems(foreign, ciLaneCopies(root, foreign), config))
+  }
   // A task this lane holds that another open branch holds under another lane: a double claim.
   const own = ciOwnRefs(root, lane, options.fork)
   const held = lane ? heldTasks(headTasks, lane) : []
